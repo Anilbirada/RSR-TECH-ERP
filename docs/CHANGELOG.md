@@ -2,6 +2,13 @@
 
 All notable changes to **RSR TECH ERP** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [0.6.0-month6] - 2026-12-14
+### Added
+- **M02 HR & Payroll (`backend/app/modules/hr_payroll/` & `frontend/src/pages/HrPayrollPage.tsx`):**
+  - MySQL 8.4 LTS models (`Employee`, `AttendanceLog`, `LeaveApplication`, `PayrollRun`, `Payslip`).
+  - `HrPayrollService` implementing **Workflow E (Hire-to-Pay)**: exact `DECIMAL(18,4)` payslip computation (base + allowances + 1.5x overtime - unpaid LOP - tax) and automatic double-entry GL posting (`Dr Salary Expense 5100 / Cr Tax Payable 2200 & Payroll Payable 2300`).
+  - Live HR Dashboard KPIs (total employees, present/absent today, late arrivals, pending leave approvals, payroll status) + unit (`test_hr_payroll_unit.py`) and MySQL 8.4 Workflow E (`test_hr_payroll_mysql.py`) test suites.
+
 ## [0.5.0-month5] - 2026-12-14
 ### Added
 - **M09 Complete CRM (`backend/app/modules/crm/` & `frontend/src/pages/CrmPage.tsx`):**

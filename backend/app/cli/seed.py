@@ -61,6 +61,16 @@ CORE_PERMISSIONS = [
     ("sales:order:approve", "sales", "Confirm & approve sales orders"),
     ("sales:invoice:read", "sales", "Read sales invoices"),
     ("sales:invoice:write", "sales", "Create, post invoices & record receipts"),
+    ("hr:employee:read", "hr_payroll", "Read employees & HR dashboard"),
+    ("hr:employee:write", "hr_payroll", "Register & manage employees"),
+    ("hr:attendance:read", "hr_payroll", "Read attendance logs"),
+    ("hr:attendance:write", "hr_payroll", "Clock in/out & record attendance"),
+    ("hr:leave:read", "hr_payroll", "Read leave applications"),
+    ("hr:leave:write", "hr_payroll", "Apply for leave"),
+    ("hr:leave:approve", "hr_payroll", "Approve/reject leave applications"),
+    ("hr:payroll:read", "hr_payroll", "Read payroll runs & payslips"),
+    ("hr:payroll:write", "hr_payroll", "Prepare payroll runs"),
+    ("hr:payroll:approve", "hr_payroll", "Approve & post payroll runs to GL"),
 ]
 
 

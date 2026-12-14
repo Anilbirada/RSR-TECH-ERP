@@ -5,6 +5,7 @@ import { TenantShell } from './layouts/TenantShell';
 import { AdminPage } from './pages/AdminPage';
 import { CrmPage } from './pages/CrmPage';
 import { FinancePage } from './pages/FinancePage';
+import { HrPayrollPage } from './pages/HrPayrollPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { LoginPage } from './pages/LoginPage';
 import { OrganisationPage } from './pages/OrganisationPage';
@@ -66,6 +67,7 @@ export const App: React.FC = () => (
           <Route path="procurement" element={<ProcurementPage />} />
           <Route path="sales" element={<SalesPage />} />
           <Route path="crm" element={<CrmPage />} />
+          <Route path="hr" element={<HrPayrollPage />} />
           <Route path="admin" element={<AdminPage />} />
           <Route path="roadmap/:moduleId" element={<RoadmapModuleNotice />} />
         </Route>

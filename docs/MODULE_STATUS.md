@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|---|
 | **M00** | **Foundation Docs & Architecture (PART 20)** | Accepted | N/A | N/A | Accepted | **Accepted** |
 | **M01** | Organisation Management | Implemented | Implemented | Implemented | Testing (Awaiting MySQL 8.4 Docker start) | **Testing** |
-| **M02** | HR and Payroll | Under Review | Not Started | Not Started | Not Started | **Not Started** |
+| **M02** | HR and Payroll | Implemented | Implemented | Implemented | Testing (Unit passed; awaiting MySQL 8.4 Docker start) | **Testing** |
 | **M03** | Finance and Accounting | Implemented | Implemented | Implemented | Testing (Unit 6/6 passed; awaiting MySQL 8.4 Docker start) | **Testing** |
 | **M04** | Inventory and Warehouse | Implemented | Implemented | Implemented | Testing (Unit passed; awaiting MySQL 8.4 Docker start) | **Testing** |
 | **M05** | Sales Management | Implemented | Implemented | Implemented | Testing (Unit passed; awaiting MySQL 8.4 Docker start) | **Testing** |
