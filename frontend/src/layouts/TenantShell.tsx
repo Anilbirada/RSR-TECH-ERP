@@ -31,8 +31,8 @@ const NAV_ITEMS = [
   { label: 'Sales Management', path: '/app/sales', icon: ShoppingCart, active: true, month: 'M05' },
   { label: 'CRM', path: '/app/crm', icon: TrendingUp, active: true, month: 'M09' },
   { label: 'HR & Payroll', path: '/app/hr', icon: Users, active: true, month: 'M02' },
-  { label: 'Manufacturing', path: '/app/roadmap/M07', icon: Factory, active: false, month: 'Month 7' },
-  { label: 'Projects', path: '/app/roadmap/M08', icon: FolderKanban, active: false, month: 'Month 7' },
+  { label: 'Manufacturing', path: '/app/manufacturing', icon: Factory, active: true, month: 'M07' },
+  { label: 'Projects', path: '/app/projects', icon: FolderKanban, active: true, month: 'M08' },
 ];
 
 export const TenantShell: React.FC = () => {

@@ -2,6 +2,15 @@
 
 All notable changes to **RSR TECH ERP** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [0.7.0-month7] - 2026-12-14
+### Added
+- **M07 Manufacturing & Production (`backend/app/modules/manufacturing/` & `frontend/src/pages/ManufacturingPage.tsx`):**
+  - MySQL 8.4 LTS models (`WorkCentre`, `BillOfMaterial`, `BomLine`, `ProductionOrder`, `ProductionException`).
+  - `ManufacturingService` implementing **Workflow D**: MRP component explosion with scrap allowance, automatic `MATERIAL_BLOCKED` + Action Center exception generation on shortages, shop-floor consumption (`PROD_CONSUME`), finished goods receipt (`PROD_RECEIPT`), yield %, and Production Dashboard.
+- **M08 Project Management (`backend/app/modules/projects/` & `frontend/src/pages/ProjectsPage.tsx`):**
+  - MySQL 8.4 LTS models (`Project`, `ProjectTask`, `Timesheet`, `ProjectDefect`), project profitability & budget burn calculator, and Executive Project Dashboard (**Workflow F**).
+  - Unit (`test_mfg_projects_unit.py`) and MySQL 8.4 Workflow D/F (`test_mfg_projects_mysql.py`) suites.
+
 ## [0.6.0-month6] - 2026-12-14
 ### Added
 - **M02 HR & Payroll (`backend/app/modules/hr_payroll/` & `frontend/src/pages/HrPayrollPage.tsx`):**

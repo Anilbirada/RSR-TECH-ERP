@@ -8,9 +8,11 @@ import { FinancePage } from './pages/FinancePage';
 import { HrPayrollPage } from './pages/HrPayrollPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { LoginPage } from './pages/LoginPage';
+import { ManufacturingPage } from './pages/ManufacturingPage';
 import { OrganisationPage } from './pages/OrganisationPage';
 import { PlatformConsolePage } from './pages/PlatformConsolePage';
 import { ProcurementPage } from './pages/ProcurementPage';
+import { ProjectsPage } from './pages/ProjectsPage';
 import { SalesPage } from './pages/SalesPage';
 import { useAuthStore } from './store/authStore';
 
@@ -68,6 +70,8 @@ export const App: React.FC = () => (
           <Route path="sales" element={<SalesPage />} />
           <Route path="crm" element={<CrmPage />} />
           <Route path="hr" element={<HrPayrollPage />} />
+          <Route path="manufacturing" element={<ManufacturingPage />} />
+          <Route path="projects" element={<ProjectsPage />} />
           <Route path="admin" element={<AdminPage />} />
           <Route path="roadmap/:moduleId" element={<RoadmapModuleNotice />} />
         </Route>

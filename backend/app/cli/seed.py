@@ -71,6 +71,10 @@ CORE_PERMISSIONS = [
     ("hr:payroll:read", "hr_payroll", "Read payroll runs & payslips"),
     ("hr:payroll:write", "hr_payroll", "Prepare payroll runs"),
     ("hr:payroll:approve", "hr_payroll", "Approve & post payroll runs to GL"),
+    ("mfg:order:read", "manufacturing", "Read work centres, BOMs, production orders & Action Center"),
+    ("mfg:order:write", "manufacturing", "Manage work centres, BOMs, production orders & exceptions"),
+    ("projects:project:read", "projects", "Read projects, tasks, timesheets & executive project dashboard"),
+    ("projects:project:write", "projects", "Manage projects, tasks, timesheets & defects"),
 ]
 
 

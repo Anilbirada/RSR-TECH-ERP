@@ -13,9 +13,11 @@ from app.modules.crm.router import router as crm_router
 from app.modules.finance.router import router as finance_router
 from app.modules.hr_payroll.router import router as hr_router
 from app.modules.inventory.router import router as inventory_router
+from app.modules.manufacturing.router import router as manufacturing_router
 from app.modules.organisation.router import router as org_router
 from app.modules.platform_console.router import platform_router, public_router
 from app.modules.procurement.router import router as procurement_router
+from app.modules.projects.router import router as projects_router
 from app.modules.sales.router import router as sales_router
 
 
@@ -86,6 +88,8 @@ def create_app() -> FastAPI:
     app.include_router(crm_router, prefix=prefix)
     app.include_router(sales_router, prefix=prefix)
     app.include_router(hr_router, prefix=prefix)
+    app.include_router(manufacturing_router, prefix=prefix)
+    app.include_router(projects_router, prefix=prefix)
 
     return app
 
