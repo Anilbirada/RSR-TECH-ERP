@@ -33,6 +33,21 @@ CORE_PERMISSIONS = [
     ("finance:journal:write", "finance", "Create & delete draft Journal Entries"),
     ("finance:journal:post", "finance", "Post & reverse Journal Entries and run Depreciation"),
     ("finance:report:read", "finance", "Read Trial Balance, P&L, Balance Sheet & Finance Dashboard"),
+    ("inventory:product:read", "inventory", "Read products, UOMs & categories"),
+    ("inventory:product:write", "inventory", "Manage products, UOMs & categories"),
+    ("inventory:warehouse:read", "inventory", "Read warehouses"),
+    ("inventory:warehouse:write", "inventory", "Manage warehouses"),
+    ("inventory:stock:read", "inventory", "Read stock balances, ledger & inventory dashboard"),
+    ("inventory:stock:write", "inventory", "Record stock adjustments & transfers"),
+    ("procurement:supplier:read", "procurement", "Read supplier directory"),
+    ("procurement:supplier:write", "procurement", "Manage suppliers"),
+    ("procurement:po:read", "procurement", "Read purchase orders & procurement dashboard"),
+    ("procurement:po:write", "procurement", "Create/edit purchase orders"),
+    ("procurement:po:approve", "procurement", "Approve purchase orders"),
+    ("procurement:grn:read", "procurement", "Read goods receipt notes"),
+    ("procurement:grn:write", "procurement", "Create & post goods receipt notes"),
+    ("procurement:bill:read", "procurement", "Read vendor invoices"),
+    ("procurement:bill:write", "procurement", "Create & post vendor invoices"),
 ]
 
 

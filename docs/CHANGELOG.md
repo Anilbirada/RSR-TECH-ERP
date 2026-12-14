@@ -2,6 +2,15 @@
 
 All notable changes to **RSR TECH ERP** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [0.4.0-month4] - 2026-12-14
+### Added
+- **M04 Inventory & Warehouse (`backend/app/modules/inventory/` & `frontend/src/pages/InventoryPage.tsx`):**
+  - MySQL 8.4 LTS models (`UnitOfMeasurement`, `ProductCategory`, `Product`, `ProductVariant`, `Warehouse`, `StockBatch`, `StockBalance`, `StockLedgerEntry`, `StockReservation`, `StockTransfer`).
+  - Atomic `InventoryLedgerService` with `SELECT ... FOR UPDATE` row locking, company negative-stock policy guard (`INSUFFICIENT_STOCK`), weighted-average valuation, reservations, and Workflow C inter-warehouse dispatch/receive.
+- **M06 Procurement & Purchase (`backend/app/modules/procurement/` & `frontend/src/pages/ProcurementPage.tsx`):**
+  - MySQL 8.4 LTS models (`Supplier`, `PurchaseOrder`, `GoodsReceiptNote`, `VendorInvoice`) and `ProcurementService` implementing Workflow B: PO -> Approve -> GRN (Inventory Receipt + GRNI Accrual GL) -> Three-Way Matching (`PO -> GRN -> Bill` with 1% price tolerance & exception blocking) -> Vendor Bill AP GL posting.
+  - Unit (`test_inventory_procurement_unit.py`) and MySQL 8.4 Workflow B/C (`test_inventory_procurement_mysql.py`) suites.
+
 ## [0.3.0-month3] - 2026-12-14
 ### Added
 - **M03 Finance & Accounting Backend (`backend/app/modules/finance/`):**
