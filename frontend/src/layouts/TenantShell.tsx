@@ -22,10 +22,9 @@ import {
 import { useAuthStore } from '../store/authStore';
 
 const NAV_ITEMS = [
+  { label: 'Executive Dashboard', path: '/app/dashboard', icon: LayoutDashboard, active: true, month: 'M11' },
   { label: 'Organisation', path: '/app/organisation', icon: Building2, active: true, month: 'M01' },
   { label: 'Finance & Accounting', path: '/app/finance', icon: Landmark, active: true, month: 'M03' },
-  { label: 'Administration & RBAC', path: '/app/admin', icon: ShieldCheck, active: true, month: 'M10' },
-  { label: 'Executive Dashboard', path: '/app/roadmap/M11', icon: LayoutDashboard, active: false, month: 'Month 9' },
   { label: 'Inventory & Warehouse', path: '/app/inventory', icon: Package, active: true, month: 'M04' },
   { label: 'Procurement & Purchase', path: '/app/procurement', icon: Truck, active: true, month: 'M06' },
   { label: 'Sales Management', path: '/app/sales', icon: ShoppingCart, active: true, month: 'M05' },
@@ -33,6 +32,7 @@ const NAV_ITEMS = [
   { label: 'HR & Payroll', path: '/app/hr', icon: Users, active: true, month: 'M02' },
   { label: 'Manufacturing', path: '/app/manufacturing', icon: Factory, active: true, month: 'M07' },
   { label: 'Projects', path: '/app/projects', icon: FolderKanban, active: true, month: 'M08' },
+  { label: 'Administration & RBAC', path: '/app/admin', icon: ShieldCheck, active: true, month: 'M10' },
 ];
 
 export const TenantShell: React.FC = () => {

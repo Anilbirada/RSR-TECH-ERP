@@ -18,6 +18,7 @@ from app.modules.organisation.router import router as org_router
 from app.modules.platform_console.router import platform_router, public_router
 from app.modules.procurement.router import router as procurement_router
 from app.modules.projects.router import router as projects_router
+from app.modules.reporting.router import router as reporting_router
 from app.modules.sales.router import router as sales_router
 
 
@@ -90,6 +91,7 @@ def create_app() -> FastAPI:
     app.include_router(hr_router, prefix=prefix)
     app.include_router(manufacturing_router, prefix=prefix)
     app.include_router(projects_router, prefix=prefix)
+    app.include_router(reporting_router, prefix=prefix)
 
     return app
 

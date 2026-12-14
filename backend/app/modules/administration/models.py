@@ -113,3 +113,49 @@ class AuditLog(TenantBase, TenantMixin):
     ip_address: Mapped[Optional[str]] = mapped_column(String(45), nullable=True)
     request_id: Mapped[Optional[str]] = mapped_column(CHAR(36), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(6), default=utcnow, nullable=False)
+
+
+class ApprovalPolicy(TenantBase, TenantMixin):
+    __tablename__ = "approval_policies"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    company_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("companies.id"), nullable=False)
+    module_name: Mapped[str] = mapped_column(String(60), nullable=False)
+    document_type: Mapped[str] = mapped_column(String(60), nullable=False)
+    min_amount: Mapped[Any] = mapped_column(String(32), default="0.0000", nullable=False)
+    steps_json: Mapped[Any] = mapped_column(JSON, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+
+class ApprovalRequest(TenantBase, TenantMixin):
+    __tablename__ = "approval_requests"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    company_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("companies.id"), nullable=False)
+    policy_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("approval_policies.id"), nullable=False)
+    document_type: Mapped[str] = mapped_column(String(60), nullable=False)
+    document_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    current_step: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    status: Mapped[str] = mapped_column(
+        Enum("PENDING", "APPROVED", "REJECTED", "CANCELLED"), default="PENDING", nullable=False
+    )
+    requested_by: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    decided_by: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    decided_at: Mapped[Optional[datetime]] = mapped_column(DateTime(6), nullable=True)
+    remarks: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(6), default=utcnow, nullable=False)
+
+
+class IntegrationConfig(TenantBase, TenantMixin):
+    __tablename__ = "integration_configs"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    company_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("companies.id"), nullable=False)
+    provider_type: Mapped[str] = mapped_column(
+        Enum("SMTP", "WHATSAPP", "SMS", "PAYMENT_GATEWAY", "GST_EINVOICE", "META_LEAD_ADS", "TELEPHONY", "WEBHOOK"),
+        nullable=False,
+    )
+    provider_name: Mapped[str] = mapped_column(String(80), nullable=False)
+    config_json_enc: Mapped[bytes] = mapped_column(LargeBinary(4096), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(6), default=utcnow, onupdate=utcnow, nullable=False)

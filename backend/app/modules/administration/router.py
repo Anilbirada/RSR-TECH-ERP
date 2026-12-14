@@ -239,3 +239,163 @@ def list_audit_logs(
         total,
         request,
     )
+
+
+class ApprovalPolicyCreate(BaseModel):
+    module_name: str = Field(..., min_length=2, max_length=60)
+    document_type: str = Field(..., min_length=2, max_length=60)
+    min_amount: str = "0.0000"
+    steps_json: List[dict]
+
+
+class ApprovalRequestCreate(BaseModel):
+    policy_id: int
+    document_type: str = Field(..., min_length=2, max_length=60)
+    document_id: int
+    remarks: Optional[str] = None
+
+
+class ApprovalDecisionReq(BaseModel):
+    decision: str = Field(..., pattern="^(APPROVED|REJECTED)$")
+    remarks: Optional[str] = None
+
+
+class IntegrationConfigCreate(BaseModel):
+    provider_type: str = Field(..., pattern="^(SMTP|WHATSAPP|SMS|PAYMENT_GATEWAY|GST_EINVOICE|META_LEAD_ADS|TELEPHONY|WEBHOOK)$")
+    provider_name: str = Field(..., min_length=2, max_length=80)
+    config_payload: dict
+
+
+@router.get("/approval-policies")
+def list_approval_policies(
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:approval:read", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    from app.modules.administration.models import ApprovalPolicy
+    rows = list(db.scalars(select(ApprovalPolicy).where(ApprovalPolicy.company_id == auth.company_id)))
+    return success_response(
+        [{"id": p.id, "module_name": p.module_name, "document_type": p.document_type, "min_amount": p.min_amount, "steps_json": p.steps_json, "is_active": p.is_active} for p in rows],
+        request,
+    )
+
+
+@router.post("/approval-policies")
+def create_approval_policy(
+    body: ApprovalPolicyCreate,
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:approval:write", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    from app.modules.administration.models import ApprovalPolicy
+    pol = ApprovalPolicy(tenant_id=auth.tenant.id, company_id=auth.company_id, **body.model_dump())
+    db.add(pol)
+    db.commit()
+    return success_response({"id": pol.id, "document_type": pol.document_type}, request, status_code=201)
+
+
+@router.get("/approval-requests")
+def list_approval_requests(
+    request: Request,
+    status: Optional[str] = None,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:approval:read", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    from app.modules.administration.models import ApprovalRequest
+    stmt = select(ApprovalRequest).where(ApprovalRequest.company_id == auth.company_id)
+    if status:
+        stmt = stmt.where(ApprovalRequest.status == status.upper())
+    rows = list(db.scalars(stmt.order_by(ApprovalRequest.id.desc())))
+    return success_response(
+        [{"id": r.id, "document_type": r.document_type, "document_id": r.document_id, "status": r.status, "remarks": r.remarks} for r in rows],
+        request,
+    )
+
+
+@router.post("/approval-requests")
+def submit_approval_request(
+    body: ApprovalRequestCreate,
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:approval:write", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    from app.modules.administration.models import ApprovalRequest
+    req_row = ApprovalRequest(
+        tenant_id=auth.tenant.id,
+        company_id=auth.company_id,
+        requested_by=auth.user.id,
+        **body.model_dump(),
+    )
+    db.add(req_row)
+    db.commit()
+    return success_response({"id": req_row.id, "status": req_row.status}, request, status_code=201)
+
+
+@router.post("/approval-requests/{req_id}/decide")
+def decide_approval_request(
+    req_id: int,
+    body: ApprovalDecisionReq,
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:approval:write", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    from app.core.database import utcnow
+    from app.modules.administration.models import ApprovalRequest
+    req_row = db.scalar(select(ApprovalRequest).where(ApprovalRequest.id == req_id, ApprovalRequest.company_id == auth.company_id))
+    if not req_row or req_row.status != "PENDING":
+        raise AppError("APPROVAL_INVALID_STATE", "Pending approval request not found.", status_code=409)
+    req_row.status = body.decision
+    req_row.decided_by = auth.user.id
+    req_row.decided_at = utcnow()
+    req_row.remarks = body.remarks
+    log_tenant_audit(
+        db,
+        tenant_id=auth.tenant.id,
+        company_id=auth.company_id,
+        module_name="administration",
+        entity_type="approval_request",
+        entity_id=req_row.id,
+        action=f"DECIDE_{body.decision}",
+        actor_user_id=auth.user.id,
+        request=request,
+    )
+    db.commit()
+    return success_response({"id": req_row.id, "status": req_row.status}, request)
+
+
+@router.get("/integrations")
+def list_integrations(
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:integration:read", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    from app.modules.administration.models import IntegrationConfig
+    rows = list(db.scalars(select(IntegrationConfig).where(IntegrationConfig.company_id == auth.company_id)))
+    # Never expose decrypted secrets in API responses
+    return success_response(
+        [{"id": i.id, "provider_type": i.provider_type, "provider_name": i.provider_name, "is_active": i.is_active, "secrets_configured": True} for i in rows],
+        request,
+    )
+
+
+@router.post("/integrations")
+def save_integration(
+    body: IntegrationConfigCreate,
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:integration:write", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    import json
+    from app.core.security import encrypt_secret
+    from app.modules.administration.models import IntegrationConfig
+    enc = encrypt_secret(json.dumps(body.config_payload))
+    cfg = IntegrationConfig(
+        tenant_id=auth.tenant.id,
+        company_id=auth.company_id,
+        provider_type=body.provider_type,
+        provider_name=body.provider_name,
+        config_json_enc=enc,
+    )
+    db.add(cfg)
+    db.commit()
+    return success_response({"id": cfg.id, "provider_type": cfg.provider_type, "provider_name": cfg.provider_name}, request, status_code=201)

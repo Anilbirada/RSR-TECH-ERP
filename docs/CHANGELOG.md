@@ -2,6 +2,16 @@
 
 All notable changes to **RSR TECH ERP** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [0.9.0-month8-9] - 2026-12-14
+### Added
+- **M10 Enterprise Extensions (`backend/app/modules/administration/`):**
+  - Configurable `ApprovalPolicy` & `ApprovalRequest` engine with audited `APPROVED`/`REJECTED` transitions.
+  - Encrypted `IntegrationConfig` vault (AES-256/Fernet at rest; secrets never exposed in API responses) supporting SMTP, WhatsApp, SMS, Payment Gateways, GST/E-Invoice, Meta Lead Ads, Telephony, and Webhooks.
+- **M11 Business Intelligence & Global Executive Reporting (`backend/app/modules/reporting/` & `frontend/src/pages/ExecutiveDashboardPage.tsx`):**
+  - Real-DB `/api/v1/reports/executive-dashboard` aggregating all 14+ PART 6 KPIs across Finance, Sales, Procurement, Inventory, Manufacturing, CRM, HR, Projects, and Approvals (non-AI deterministic Release 1 reporting).
+  - Streaming CSV export (`/api/v1/reports/export/executive-summary.csv`).
+  - Activated Executive Dashboard as default landing workspace (`/app/dashboard`) with drill-down links to every live ERP module.
+
 ## [0.7.0-month7] - 2026-12-14
 ### Added
 - **M07 Manufacturing & Production (`backend/app/modules/manufacturing/` & `frontend/src/pages/ManufacturingPage.tsx`):**

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TenantShell } from './layouts/TenantShell';
 import { AdminPage } from './pages/AdminPage';
 import { CrmPage } from './pages/CrmPage';
+import { ExecutiveDashboardPage } from './pages/ExecutiveDashboardPage';
 import { FinancePage } from './pages/FinancePage';
 import { HrPayrollPage } from './pages/HrPayrollPage';
 import { InventoryPage } from './pages/InventoryPage';
@@ -62,7 +63,8 @@ export const App: React.FC = () => (
             </RequireTenantAuth>
           }
         >
-          <Route index element={<Navigate to="/app/organisation" replace />} />
+          <Route index element={<Navigate to="/app/dashboard" replace />} />
+          <Route path="dashboard" element={<ExecutiveDashboardPage />} />
           <Route path="organisation" element={<OrganisationPage />} />
           <Route path="finance" element={<FinancePage />} />
           <Route path="inventory" element={<InventoryPage />} />

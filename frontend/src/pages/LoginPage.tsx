@@ -49,7 +49,7 @@ export const LoginPage: React.FC = () => {
           token: res.data.access_token,
         });
         setCompanies(me.data.companies, me.data.active_company_id);
-        navigate('/app/organisation');
+        navigate('/app/dashboard');
       } else {
         const res = await apiFetch<{
           access_token: string;

@@ -75,6 +75,11 @@ CORE_PERMISSIONS = [
     ("mfg:order:write", "manufacturing", "Manage work centres, BOMs, production orders & exceptions"),
     ("projects:project:read", "projects", "Read projects, tasks, timesheets & executive project dashboard"),
     ("projects:project:write", "projects", "Manage projects, tasks, timesheets & defects"),
+    ("admin:approval:read", "administration", "Read approval policies & requests"),
+    ("admin:approval:write", "administration", "Manage approval policies & decide requests"),
+    ("admin:integration:read", "administration", "Read integration configuration status"),
+    ("admin:integration:write", "administration", "Configure encrypted third-party integrations"),
+    ("reports:executive:read", "reporting", "Access Global Executive Dashboard & CSV/Excel exports"),
 ]
 
 
