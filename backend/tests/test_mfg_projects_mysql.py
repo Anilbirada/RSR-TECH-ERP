@@ -5,9 +5,9 @@ from tests.test_month2_foundation import _seed_tenant_admin, _seed_two_tenants
 def test_workflow_d_manufacturing_and_workflow_f_projects_mysql(client):
     tc, PlatSession, TenSession = client
     t_a, _ = _seed_two_tenants(PlatSession, TenSession)
-    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "plant@alpha.test", "ORG-MFG", "COMP-MFG")
+    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "plant@alpha.com", "ORG-MFG", "COMP-MFG")
 
-    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "plant@alpha.test", "password": "StrongPass#2026"}).json()["data"]["access_token"]
+    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "plant@alpha.com", "password": "StrongPass#2026"}).json()["data"]["access_token"]
     h = {"Authorization": f"Bearer {access}", "X-Company-Id": str(comp_a)}
 
     uom_id = tc.post("/api/v1/inventory/uoms", headers=h, json={"code": "KG", "name": "Kilogram"}).json()["data"]["id"]
@@ -28,7 +28,7 @@ def test_workflow_d_manufacturing_and_workflow_f_projects_mysql(client):
     assert comp.json()["data"]["yield_pct"] == "90.00"
 
     # Workflow F: Project -> Task -> Timesheet -> Defect -> Executive Dashboard
-    emp_id = tc.post("/api/v1/hr/employees", headers=h, json={"employee_code": "E-PM", "first_name": "Sam", "last_name": "PM", "email": "sam@alpha.test", "date_of_joining": "2026-01-01", "base_salary": "5000.0000"}).json()["data"]["id"]
+    emp_id = tc.post("/api/v1/hr/employees", headers=h, json={"employee_code": "E-PM", "first_name": "Sam", "last_name": "PM", "email": "sam@alpha.com", "date_of_joining": "2026-01-01", "base_salary": "5000.0000"}).json()["data"]["id"]
     proj_id = tc.post("/api/v1/projects", headers=h, json={"project_code": "PRJ-01", "name": "ERP Rollout", "budget_amount": "50000.0000", "billed_amount": "60000.0000"}).json()["data"]["id"]
     assert tc.post("/api/v1/projects/timesheets", headers=h, json={"project_id": proj_id, "employee_id": emp_id, "work_date": "2026-09-05", "hours_logged": "40.00", "hourly_cost_rate": "100.0000"}).status_code == 201
     pdash = tc.get("/api/v1/projects/dashboard", headers=h).json()["data"]

@@ -19,7 +19,10 @@ def set_tenant_context(ctx: Optional[TenantContext]) -> Token:
 
 
 def reset_tenant_context(token: Token) -> None:
-    _tenant_ctx_var.reset(token)
+    try:
+        _tenant_ctx_var.reset(token)
+    except ValueError:
+        _tenant_ctx_var.set(None)
 
 
 def get_tenant_context() -> Optional[TenantContext]:

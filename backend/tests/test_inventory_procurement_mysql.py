@@ -8,7 +8,7 @@ from app.modules.organisation.models import FinancialPeriod, FiscalYear
 def test_workflow_b_p2p_and_workflow_c_transfer_mysql(client):
     tc, PlatSession, TenSession = client
     t_a, _ = _seed_two_tenants(PlatSession, TenSession)
-    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "ops@alpha.test", "ORG-P2P", "COMP-P2P")
+    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "ops@alpha.com", "ORG-P2P", "COMP-P2P")
 
     tok = set_tenant_context(TenantContext(tenant_id=t_a.id))
     try:
@@ -21,7 +21,7 @@ def test_workflow_b_p2p_and_workflow_c_transfer_mysql(client):
     finally:
         reset_tenant_context(tok)
 
-    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "ops@alpha.test", "password": "StrongPass#2026"}).json()["data"]["access_token"]
+    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "ops@alpha.com", "password": "StrongPass#2026"}).json()["data"]["access_token"]
     h = {"Authorization": f"Bearer {access}", "X-Company-Id": str(comp_a)}
 
     assert tc.post("/api/v1/finance/accounts/seed-standard-coa", headers=h).status_code == 201

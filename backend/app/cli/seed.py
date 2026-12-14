@@ -7,8 +7,16 @@ from app.core.database import PlatformBase, PlatformSessionLocal, TenantBase, Te
 from app.core.security import hash_password
 from app.core.tenant import TenantContext, reset_tenant_context, set_tenant_context
 from app.modules.administration.models import Permission, Role, RolePermission, User, UserRole
+from app.modules.crm import models as _crm_models  # noqa: F401
+from app.modules.finance import models as _fin_models  # noqa: F401
+from app.modules.hr_payroll import models as _hr_models  # noqa: F401
+from app.modules.inventory import models as _inv_models  # noqa: F401
+from app.modules.manufacturing import models as _mfg_models  # noqa: F401
 from app.modules.organisation.models import Branch, Company, Department, FinancialPeriod, FiscalYear, Organisation
 from app.modules.platform_console.models import Currency, PlatformUser, SubscriptionPlan, Tenant, TenantSubscription
+from app.modules.procurement import models as _proc_models  # noqa: F401
+from app.modules.projects import models as _proj_models  # noqa: F401
+from app.modules.sales import models as _sales_models  # noqa: F401
 
 CORE_PERMISSIONS = [
     ("*", "system", "Full Tenant Super Administrator access"),

@@ -8,7 +8,7 @@ from app.modules.organisation.models import FinancialPeriod, FiscalYear
 def test_workflow_a_lead_to_revenue_mysql(client):
     tc, PlatSession, TenSession = client
     t_a, _ = _seed_two_tenants(PlatSession, TenSession)
-    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "sales@alpha.test", "ORG-O2C", "COMP-O2C")
+    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "sales@alpha.com", "ORG-O2C", "COMP-O2C")
 
     tok = set_tenant_context(TenantContext(tenant_id=t_a.id))
     try:
@@ -21,7 +21,7 @@ def test_workflow_a_lead_to_revenue_mysql(client):
     finally:
         reset_tenant_context(tok)
 
-    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "sales@alpha.test", "password": "StrongPass#2026"}).json()["data"]["access_token"]
+    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "sales@alpha.com", "password": "StrongPass#2026"}).json()["data"]["access_token"]
     h = {"Authorization": f"Bearer {access}", "X-Company-Id": str(comp_a)}
 
     assert tc.post("/api/v1/finance/accounts/seed-standard-coa", headers=h).status_code == 201
@@ -32,7 +32,7 @@ def test_workflow_a_lead_to_revenue_mysql(client):
     assert tc.post("/api/v1/inventory/stock-adjustments", headers=h, json={"warehouse_id": wh_id, "product_id": prod_id, "qty_change": "10.0000", "unit_cost": "1000.0000"}).status_code == 201
 
     # 1. Lead -> Convert to Customer + Opportunity
-    lead_id = tc.post("/api/v1/crm/leads", headers=h, json={"full_name": "Jane CTO", "company_name": "Apex Corp", "email": "jane@apex.test"}).json()["data"]["id"]
+    lead_id = tc.post("/api/v1/crm/leads", headers=h, json={"full_name": "Jane CTO", "company_name": "Apex Corp", "email": "jane@apex.com"}).json()["data"]["id"]
     conv = tc.post(f"/api/v1/crm/leads/{lead_id}/convert", headers=h, json={"credit_limit": "50000.0000", "opportunity_title": "Apex Server Deal", "expected_value": "4720.0000"}).json()["data"]
     cust_id = conv["customer_id"]
 

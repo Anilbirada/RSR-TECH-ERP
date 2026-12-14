@@ -8,7 +8,7 @@ from app.modules.organisation.models import FinancialPeriod, FiscalYear
 def test_finance_double_entry_immutability_reversal_and_statements_mysql(client):
     tc, PlatSession, TenSession = client
     t_a, _ = _seed_two_tenants(PlatSession, TenSession)
-    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "cfo@alpha.test", "ORG-FA", "COMP-FA")
+    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "cfo@alpha.com", "ORG-FA", "COMP-FA")
 
     # Open FY2026 period for comp_a
     tok = set_tenant_context(TenantContext(tenant_id=t_a.id))
@@ -27,7 +27,7 @@ def test_finance_double_entry_immutability_reversal_and_statements_mysql(client)
     finally:
         reset_tenant_context(tok)
 
-    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "cfo@alpha.test", "password": "StrongPass#2026"}).json()["data"]["access_token"]
+    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "cfo@alpha.com", "password": "StrongPass#2026"}).json()["data"]["access_token"]
     headers = {"Authorization": f"Bearer {access}", "X-Company-Id": str(comp_a)}
 
     # Seed standard COA

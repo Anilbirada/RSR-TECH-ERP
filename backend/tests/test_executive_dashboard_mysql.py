@@ -5,9 +5,9 @@ from tests.test_month2_foundation import _seed_tenant_admin, _seed_two_tenants
 def test_approvals_encrypted_integrations_and_executive_bi_mysql(client):
     tc, PlatSession, TenSession = client
     t_a, _ = _seed_two_tenants(PlatSession, TenSession)
-    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "ceo@alpha.test", "ORG-BI", "COMP-BI")
+    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "ceo@alpha.com", "ORG-BI", "COMP-BI")
 
-    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "ceo@alpha.test", "password": "StrongPass#2026"}).json()["data"]["access_token"]
+    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "ceo@alpha.com", "password": "StrongPass#2026"}).json()["data"]["access_token"]
     h = {"Authorization": f"Bearer {access}", "X-Company-Id": str(comp_a)}
 
     # 1. Approval Policy & Request workflow

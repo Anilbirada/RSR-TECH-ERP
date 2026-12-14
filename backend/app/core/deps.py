@@ -26,7 +26,7 @@ class AuthenticatedTenantUser:
     has_tenant_wide_role: bool
 
 
-def get_current_tenant_user(
+async def get_current_tenant_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
     x_company_id: Optional[int] = Header(default=None, alias="X-Company-Id"),
     platform_db: Session = Depends(get_platform_db),

@@ -8,7 +8,7 @@ from app.modules.organisation.models import FinancialPeriod, FiscalYear
 def test_workflow_e_employee_payroll_mysql(client):
     tc, PlatSession, TenSession = client
     t_a, _ = _seed_two_tenants(PlatSession, TenSession)
-    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "hr@alpha.test", "ORG-HR", "COMP-HR")
+    _, comp_a, _ = _seed_tenant_admin(TenSession, t_a.id, "hr@alpha.com", "ORG-HR", "COMP-HR")
 
     tok = set_tenant_context(TenantContext(tenant_id=t_a.id))
     try:
@@ -21,7 +21,7 @@ def test_workflow_e_employee_payroll_mysql(client):
     finally:
         reset_tenant_context(tok)
 
-    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "hr@alpha.test", "password": "StrongPass#2026"}).json()["data"]["access_token"]
+    access = tc.post("/api/v1/auth/login", json={"tenant_slug": t_a.slug, "email": "hr@alpha.com", "password": "StrongPass#2026"}).json()["data"]["access_token"]
     h = {"Authorization": f"Bearer {access}", "X-Company-Id": str(comp_a)}
 
     assert tc.post("/api/v1/finance/accounts/seed-standard-coa", headers=h).status_code == 201
@@ -32,7 +32,7 @@ def test_workflow_e_employee_payroll_mysql(client):
         headers=h,
         json={
             "employee_code": "EMP-001", "first_name": "Priya", "last_name": "Sharma",
-            "email": "priya@alpha.test", "designation": "Lead Engineer", "date_of_joining": "2026-01-15",
+            "email": "priya@alpha.com", "designation": "Lead Engineer", "date_of_joining": "2026-01-15",
             "base_salary": "4800.0000", "allowances": "1200.0000", "tax_deduction_pct": "10.0000",
         },
     ).json()["data"]["id"]

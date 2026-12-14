@@ -75,10 +75,11 @@ def _enforce_tenant_isolation_on_query(execute_state: Any) -> None:
         return
 
     if execute_state.is_select:
+        tid = ctx.tenant_id
         execute_state.statement = execute_state.statement.options(
             with_loader_criteria(
                 TenantMixin,
-                lambda cls: cls.tenant_id == ctx.tenant_id,
+                lambda cls: cls.tenant_id == tid,
                 include_aliases=True,
             )
         )
