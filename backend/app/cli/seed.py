@@ -27,6 +27,12 @@ CORE_PERMISSIONS = [
     ("admin:role:read", "administration", "Read roles & permissions"),
     ("admin:role:write", "administration", "Manage roles & user role assignments"),
     ("admin:audit:read", "administration", "Read immutable audit logs"),
+    ("finance:account:read", "finance", "Read Chart of Accounts, Cost Centres, Banks, Fixed Assets"),
+    ("finance:account:write", "finance", "Manage Chart of Accounts, Cost Centres, Banks, Fixed Assets, Budgets"),
+    ("finance:journal:read", "finance", "Read Journal Entries & General Ledger"),
+    ("finance:journal:write", "finance", "Create & delete draft Journal Entries"),
+    ("finance:journal:post", "finance", "Post & reverse Journal Entries and run Depreciation"),
+    ("finance:report:read", "finance", "Read Trial Balance, P&L, Balance Sheet & Finance Dashboard"),
 ]
 
 

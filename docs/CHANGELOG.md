@@ -2,6 +2,16 @@
 
 All notable changes to **RSR TECH ERP** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [0.3.0-month3] - 2026-12-14
+### Added
+- **M03 Finance & Accounting Backend (`backend/app/modules/finance/`):**
+  - MySQL 8.4 LTS InnoDB models (`Account`, `CostCentre`, `JournalEntry`, `JournalEntryLine`, `BankAccount`, `FixedAsset`, `Budget`) with `DECIMAL(18,4)` precision and DB-level balanced-journal `CHECK` constraints.
+  - Central `FinancePostingService` enforcing exact double-entry balancing, open financial period validation, idempotency deduplication, posted journal immutability (`409 JOURNAL_IMMUTABLE`), controlled linked reversals, monthly depreciation posting, and real-DB Trial Balance, Profit & Loss, and Balance Sheet engines.
+  - Standard Enterprise Chart of Accounts seeder (`/api/v1/finance/accounts/seed-standard-coa`) and Finance RBAC permissions.
+  - Unit (`test_finance_unit.py`) and MySQL 8.4 integration (`test_finance_mysql.py`) suites.
+- **M03 Finance & Accounting Frontend (`frontend/src/pages/FinancePage.tsx`):**
+  - Activated Finance & Accounting in the main sidebar and router with live GL KPIs, Equilibrium badge, Chart of Accounts manager, Double-Entry Journal Voucher poster & reverser, Live Trial Balance, and Fixed Assets register.
+
 ## [0.2.0-month2] - 2026-12-14
 ### Added
 - **Infrastructure (`infra/`):** Docker Compose stack for **MySQL 8.4 LTS** (InnoDB, utf8mb4, binlog ROW) and **Redis 7**, database init script (`rsr_platform_db`, `rsr_erp_shared`, test schemas), and `.env.example`.

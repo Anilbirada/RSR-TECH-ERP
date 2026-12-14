@@ -23,9 +23,9 @@ import { useAuthStore } from '../store/authStore';
 
 const NAV_ITEMS = [
   { label: 'Organisation', path: '/app/organisation', icon: Building2, active: true, month: 'M01' },
+  { label: 'Finance & Accounting', path: '/app/finance', icon: Landmark, active: true, month: 'M03' },
   { label: 'Administration & RBAC', path: '/app/admin', icon: ShieldCheck, active: true, month: 'M10' },
   { label: 'Executive Dashboard', path: '/app/roadmap/M11', icon: LayoutDashboard, active: false, month: 'Month 9' },
-  { label: 'Finance & Accounting', path: '/app/roadmap/M03', icon: Landmark, active: false, month: 'Month 3' },
   { label: 'Inventory & Warehouse', path: '/app/roadmap/M04', icon: Package, active: false, month: 'Month 4' },
   { label: 'Procurement & Purchase', path: '/app/roadmap/M06', icon: Truck, active: false, month: 'Month 4' },
   { label: 'Sales Management', path: '/app/roadmap/M05', icon: ShoppingCart, active: false, month: 'Month 5' },
