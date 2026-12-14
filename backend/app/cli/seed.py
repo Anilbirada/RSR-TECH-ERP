@@ -48,6 +48,19 @@ CORE_PERMISSIONS = [
     ("procurement:grn:write", "procurement", "Create & post goods receipt notes"),
     ("procurement:bill:read", "procurement", "Read vendor invoices"),
     ("procurement:bill:write", "procurement", "Create & post vendor invoices"),
+    ("crm:lead:read", "crm", "Read CRM leads & CRM dashboard"),
+    ("crm:lead:write", "crm", "Create & convert CRM leads"),
+    ("crm:customer:read", "crm", "Read customers"),
+    ("crm:customer:write", "crm", "Manage customers"),
+    ("crm:opportunity:read", "crm", "Read opportunities"),
+    ("crm:opportunity:write", "crm", "Manage opportunities"),
+    ("crm:ticket:read", "crm", "Read support tickets"),
+    ("crm:ticket:write", "crm", "Manage support tickets"),
+    ("sales:order:read", "sales", "Read sales orders & sales dashboard"),
+    ("sales:order:write", "sales", "Create & deliver sales orders"),
+    ("sales:order:approve", "sales", "Confirm & approve sales orders"),
+    ("sales:invoice:read", "sales", "Read sales invoices"),
+    ("sales:invoice:write", "sales", "Create, post invoices & record receipts"),
 ]
 
 

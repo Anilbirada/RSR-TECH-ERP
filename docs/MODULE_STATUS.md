@@ -16,11 +16,11 @@
 | **M02** | HR and Payroll | Under Review | Not Started | Not Started | Not Started | **Not Started** |
 | **M03** | Finance and Accounting | Implemented | Implemented | Implemented | Testing (Unit 6/6 passed; awaiting MySQL 8.4 Docker start) | **Testing** |
 | **M04** | Inventory and Warehouse | Implemented | Implemented | Implemented | Testing (Unit passed; awaiting MySQL 8.4 Docker start) | **Testing** |
-| **M05** | Sales Management | Under Review | Not Started | Not Started | Not Started | **Not Started** |
+| **M05** | Sales Management | Implemented | Implemented | Implemented | Testing (Unit passed; awaiting MySQL 8.4 Docker start) | **Testing** |
 | **M06** | Procurement and Purchase | Implemented | Implemented | Implemented | Testing (Unit passed; awaiting MySQL 8.4 Docker start) | **Testing** |
 | **M07** | Manufacturing and Production | Under Review | Not Started | Not Started | Not Started | **Not Started** |
 | **M08** | Project Management | Under Review | Not Started | Not Started | Not Started | **Not Started** |
-| **M09** | Complete CRM | Under Review | Not Started | Not Started | Not Started | **Not Started** |
+| **M09** | Complete CRM | Implemented | Implemented | Implemented | Testing (Unit passed; awaiting MySQL 8.4 Docker start) | **Testing** |
 | **M10** | Administration & RBAC | Implemented | Implemented | Implemented | Testing (Awaiting MySQL 8.4 Docker start) | **Testing** |
 | **M11** | BI & Executive Reporting | Under Review | Not Started | Not Started | Not Started | **Not Started** |
 | **M12** | Platform Console (SaaS — Bootstrap) | Implemented | Implemented | Implemented | Testing (Awaiting MySQL 8.4 Docker start) | **Testing** |

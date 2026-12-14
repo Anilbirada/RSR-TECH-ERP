@@ -9,11 +9,13 @@ from app.core.database import platform_engine, tenant_shared_engine
 from app.core.responses import AppError, error_response, success_response
 from app.modules.administration.router import router as admin_router
 from app.modules.auth.router import router as auth_router
+from app.modules.crm.router import router as crm_router
 from app.modules.finance.router import router as finance_router
 from app.modules.inventory.router import router as inventory_router
 from app.modules.organisation.router import router as org_router
 from app.modules.platform_console.router import platform_router, public_router
 from app.modules.procurement.router import router as procurement_router
+from app.modules.sales.router import router as sales_router
 
 
 def create_app() -> FastAPI:
@@ -80,6 +82,8 @@ def create_app() -> FastAPI:
     app.include_router(finance_router, prefix=prefix)
     app.include_router(inventory_router, prefix=prefix)
     app.include_router(procurement_router, prefix=prefix)
+    app.include_router(crm_router, prefix=prefix)
+    app.include_router(sales_router, prefix=prefix)
 
     return app
 

@@ -3,12 +3,14 @@ import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TenantShell } from './layouts/TenantShell';
 import { AdminPage } from './pages/AdminPage';
+import { CrmPage } from './pages/CrmPage';
 import { FinancePage } from './pages/FinancePage';
 import { InventoryPage } from './pages/InventoryPage';
 import { LoginPage } from './pages/LoginPage';
 import { OrganisationPage } from './pages/OrganisationPage';
 import { PlatformConsolePage } from './pages/PlatformConsolePage';
 import { ProcurementPage } from './pages/ProcurementPage';
+import { SalesPage } from './pages/SalesPage';
 import { useAuthStore } from './store/authStore';
 
 const queryClient = new QueryClient();
@@ -62,6 +64,8 @@ export const App: React.FC = () => (
           <Route path="finance" element={<FinancePage />} />
           <Route path="inventory" element={<InventoryPage />} />
           <Route path="procurement" element={<ProcurementPage />} />
+          <Route path="sales" element={<SalesPage />} />
+          <Route path="crm" element={<CrmPage />} />
           <Route path="admin" element={<AdminPage />} />
           <Route path="roadmap/:moduleId" element={<RoadmapModuleNotice />} />
         </Route>

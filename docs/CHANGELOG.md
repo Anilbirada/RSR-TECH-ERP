@@ -2,6 +2,14 @@
 
 All notable changes to **RSR TECH ERP** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [0.5.0-month5] - 2026-12-14
+### Added
+- **M09 Complete CRM (`backend/app/modules/crm/` & `frontend/src/pages/CrmPage.tsx`):**
+  - MySQL 8.4 LTS models (`Customer`, `CrmLead`, `CrmOpportunity`, `SupportTicket`), atomic Lead-to-Customer + Opportunity conversion, pipeline & weighted forecast dashboard KPIs.
+- **M05 Sales Management (`backend/app/modules/sales/` & `frontend/src/pages/SalesPage.tsx`):**
+  - MySQL 8.4 LTS models (`SalesOrder`, `DeliveryNote`, `SalesInvoice`, `CustomerPayment`) and `SalesOrderToCashService` completing **Workflow A (Lead to Revenue)**: credit-limit validation, stock reservation, delivery with COGS/Inventory GL, invoicing with AR/Revenue/Tax GL, and payment receipt with Bank/AR settlement GL.
+  - Unit (`test_sales_crm_unit.py`) and Workflow A MySQL 8.4 (`test_sales_crm_mysql.py`) suites.
+
 ## [0.4.0-month4] - 2026-12-14
 ### Added
 - **M04 Inventory & Warehouse (`backend/app/modules/inventory/` & `frontend/src/pages/InventoryPage.tsx`):**
