@@ -1,0 +1,56 @@
+name: RSR TECH ERP — Enterprise CI (MySQL 8.4 LTS)
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-mysql84-qa:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: RsrRootPass84!
+          MYSQL_USER: rsr_erp_app
+          MYSQL_PASSWORD: RsrAppPass84!
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -pRsrRootPass84!"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Initialize MySQL 8.4 test schemas
+        run: |
+          mysql -h 127.0.0.1 -u root -pRsrRootPass84! < infra/mysql/init/01_init_databases.sql
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run full unit, MySQL 8.4, Cross-Tenant Isolation & Workflows A-F QA Suite
+        working-directory: backend
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_USER: rsr_erp_app
+          MYSQL_PASSWORD: RsrAppPass84!
+        run: pytest -v
+
+  frontend-build-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install & Build React TypeScript Frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build

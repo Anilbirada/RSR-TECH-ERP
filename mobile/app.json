@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "RSR TECH ERP",
+    "slug": "rsr-tech-erp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.rsrtech.erp"
+    },
+    "android": {
+      "package": "com.rsrtech.erp",
+      "adaptiveIcon": {
+        "backgroundColor": "#2563EB"
+      }
+    }
+  }
+}

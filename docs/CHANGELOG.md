@@ -2,6 +2,16 @@
 
 All notable changes to **RSR TECH ERP** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.0.0-rc1] - 2026-12-14
+### Added
+- **Month 10 — Mobile Application (`mobile/`):** React Native TypeScript Android & iOS companion app (`App.tsx`, `src/api/client.ts`) supporting Tenant Login/MFA, Executive KPIs, ESS Attendance, 1-tap Approval Decisions, and Field CRM Leads.
+- **Months 11–12 — Production Infrastructure, CI/CD & DR (`infra/`, `.github/workflows/ci.yml`):**
+  - Multi-stage non-root `backend/Dockerfile` and `frontend/Dockerfile`.
+  - Nginx reverse proxy (`infra/nginx/rsr-erp.conf`) with CSP/HSTS/X-Frame-Options and tiered auth/API rate limiting.
+  - Production stack (`infra/docker-compose.prod.yml`) with MySQL 8.4 LTS and Redis 7.
+  - GitHub Actions CI pipeline running full MySQL 8.4 LTS integration, Cross-Tenant Isolation, and Workflows A–F QA suite + Frontend production build.
+  - Automated MySQL 8.4 consistent backup (`backup_mysql84.ps1`) and restore (`restore_mysql84.ps1`) scripts.
+
 ## [0.9.0-month8-9] - 2026-12-14
 ### Added
 - **M10 Enterprise Extensions (`backend/app/modules/administration/`):**

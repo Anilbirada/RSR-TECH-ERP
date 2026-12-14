@@ -24,5 +24,5 @@
 | **M10** | Administration & RBAC | Implemented | Implemented | Implemented | Testing (Awaiting MySQL 8.4 Docker start) | **Testing** |
 | **M11** | BI & Executive Reporting | Implemented | Implemented | Implemented | Testing (Unit passed; awaiting MySQL 8.4 Docker start) | **Testing** |
 | **M12** | Platform Console (SaaS — Bootstrap) | Implemented | Implemented | Implemented | Testing (Awaiting MySQL 8.4 Docker start) | **Testing** |
-| **MOB** | Mobile Apps (Android & iOS) | Under Review | N/A | Not Started | Not Started | **Not Started** |
-| **OPS** | Docker, CI/CD, Monitoring & DR | Implemented (Local Compose) | N/A | N/A | Testing | **In Progress** |
+| **MOB** | Mobile Apps (Android & iOS) | Implemented | N/A (Shared `/api/v1`) | Implemented (React Native) | Testing | **Testing** |
+| **OPS** | Docker, CI/CD, Monitoring & DR | Implemented (Prod Docker, Nginx, CI, Backups) | N/A | N/A | Testing (Awaiting Docker Engine & DR Drill) | **Testing** |
