@@ -1,0 +1,137 @@
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '../lib/api';
+import { useAuthStore } from '../store/authStore';
+
+export const AdminPage: React.FC = () => {
+  const [tab, setTab] = useState<'users' | 'roles' | 'audit'>('users');
+  const { accessToken } = useAuthStore();
+
+  const usersQ = useQuery({
+    queryKey: ['admin', 'users'],
+    queryFn: () =>
+      apiFetch<Array<{ id: number; email: string; full_name: string; is_active: boolean; mfa_enabled: boolean }>>(
+        '/api/v1/admin/users',
+        { token: accessToken }
+      ),
+    enabled: !!accessToken,
+  });
+
+  const rolesQ = useQuery({
+    queryKey: ['admin', 'roles'],
+    queryFn: () =>
+      apiFetch<Array<{ id: number; code: string; name: string; permissions: string[] }>>('/api/v1/admin/roles', {
+        token: accessToken,
+      }),
+    enabled: !!accessToken,
+  });
+
+  const auditQ = useQuery({
+    queryKey: ['admin', 'audit'],
+    queryFn: () =>
+      apiFetch<Array<{ id: number; module_name: string; entity_type: string; action: string; created_at: string }>>(
+        '/api/v1/admin/audit-logs',
+        { token: accessToken }
+      ),
+    enabled: !!accessToken,
+  });
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Administration & Granular RBAC
+        </h1>
+        <p className="mt-1 text-sm font-medium text-slate-500">
+          Tenant users, hierarchical roles, permission matrices, and immutable audit logs.
+        </p>
+      </div>
+
+      <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800">
+        {(['users', 'roles', 'audit'] as const).map((k) => (
+          <button
+            key={k}
+            onClick={() => setTab(k)}
+            className={`border-b-2 px-4 py-3 text-sm font-bold capitalize ${
+              tab === k ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500'
+            }`}
+          >
+            {k === 'audit' ? 'Audit Logs' : k}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'users' && (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 dark:bg-slate-800/60">
+              <tr>
+                <th className="px-5 py-3.5">Full Name</th>
+                <th className="px-5 py-3.5">Email</th>
+                <th className="px-5 py-3.5">MFA</th>
+                <th className="px-5 py-3.5">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {(usersQ.data?.data ?? []).map((u) => (
+                <tr key={u.id}>
+                  <td className="px-5 py-3.5 font-bold">{u.full_name}</td>
+                  <td className="px-5 py-3.5 font-mono text-xs">{u.email}</td>
+                  <td className="px-5 py-3.5">{u.mfa_enabled ? 'Enabled' : 'Off'}</td>
+                  <td className="px-5 py-3.5">
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                      {u.is_active ? 'ACTIVE' : 'INACTIVE'}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab === 'roles' && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {(rolesQ.data?.data ?? []).map((r) => (
+            <div key={r.id} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+              <div className="font-display text-lg font-extrabold">{r.name}</div>
+              <div className="font-mono text-xs font-bold text-blue-600">{r.code}</div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {r.permissions.map((p) => (
+                  <span key={p} className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-semibold dark:bg-slate-800">
+                    {p}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === 'audit' && (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 dark:bg-slate-800/60">
+              <tr>
+                <th className="px-5 py-3.5">Timestamp (UTC)</th>
+                <th className="px-5 py-3.5">Module</th>
+                <th className="px-5 py-3.5">Entity</th>
+                <th className="px-5 py-3.5">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {(auditQ.data?.data ?? []).map((a) => (
+                <tr key={a.id}>
+                  <td className="px-5 py-3.5 font-mono text-xs text-slate-500">{a.created_at}</td>
+                  <td className="px-5 py-3.5 font-semibold">{a.module_name}</td>
+                  <td className="px-5 py-3.5 font-mono text-xs">{a.entity_type}</td>
+                  <td className="px-5 py-3.5 font-bold text-indigo-600">{a.action}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};

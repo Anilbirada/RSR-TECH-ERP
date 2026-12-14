@@ -49,4 +49,8 @@
 
 ## 3. Executed Test Log
 
-*No application code has been generated yet (Month 1 Architecture Gate). Executed test counts and CI evidence will be recorded here starting Month 2 — zero fabricated results.*
+| Date (UTC) | Suite | Environment | Result | Notes |
+|---|---|---|---|---|
+| 2026-12-14 | `backend/tests/test_security_unit.py` | Python 3.12.10, pytest 8.3.4 | **5 Passed, 0 Failed (0.48s)** | Verified Argon2id hashing, JWT realm/tenant claims, TOTP MFA + envelope encryption, fail-closed `TenantContext`, and OpenAPI registration of all Month 2 routes. |
+| 2026-12-14 | `frontend` (`tsc -b && vite build`) | Node v26.7.0, TypeScript 5.7, Vite 6.4 | **Passed** | Strict TypeScript compilation and Vite production bundle succeeded with 0 errors and 0 npm audit vulnerabilities. |
+| 2026-12-14 | `backend/tests/test_month2_foundation.py` (MySQL 8.4 LTS Integration & Cross-Tenant Isolation) | Requires Docker `mysql:8.4` | **Pending Execution** | Docker Desktop engine was not running on host; SQLite fallback is strictly prohibited by PART 7. Start Docker Desktop -> `docker compose -f infra/docker-compose.yml up -d` -> run `pytest tests/test_month2_foundation.py -v`. |
