@@ -56,4 +56,12 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    s = Settings()
+    if s.APP_ENV.lower() == "production":
+        if "change-me" in s.JWT_SECRET_KEY.lower() or len(s.JWT_SECRET_KEY) < 32:
+            raise RuntimeError("Production requires a strong 32+ char JWT_SECRET_KEY via environment variable.")
+        if "change-in-production" in s.APP_ENCRYPTION_KEY.lower() or len(s.APP_ENCRYPTION_KEY) < 32:
+            raise RuntimeError("Production requires a strong 32+ char APP_ENCRYPTION_KEY via environment variable.")
+        if s.MYSQL_PASSWORD in ("", "RsrAppPass84!", "CHANGE_ME_STRONG_MYSQL_APP_PASSWORD"):
+            raise RuntimeError("Production requires a non-default MYSQL_PASSWORD via environment variable.")
+    return s

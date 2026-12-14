@@ -23,8 +23,12 @@ dist/
 build/
 .vite/
 .expo/
+*.tsbuildinfo
 *.log
 npm-debug.log*
+
+# Third-party reference binaries (never push to GitHub)
+docs/references/*.pdf
 
 # IDEs & OS
 .vscode/

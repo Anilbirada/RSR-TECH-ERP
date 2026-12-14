@@ -345,3 +345,85 @@ def inventory_dashboard(
         },
         request,
     )
+
+
+@router.get("/mrp-shortages")
+def mrp_shortage_analysis(
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("inventory:stock:read", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    """Explode open production order BOMs against warehouse stock balances to compute real MRP shortages."""
+    from app.modules.manufacturing.models import BillOfMaterial, BomLine, ProductionOrder
+
+    open_orders = list(
+        db.scalars(
+            select(ProductionOrder).where(
+                ProductionOrder.company_id == auth.company_id,
+                ProductionOrder.status.in_(["PLANNED", "MATERIAL_BLOCKED", "IN_PROGRESS"]),
+            )
+        )
+    )
+    demand_map: dict[int, dict] = {}
+    for order in open_orders:
+        bom = db.scalar(select(BillOfMaterial).where(BillOfMaterial.id == order.bom_id))
+        if not bom:
+            continue
+        lines = list(db.scalars(select(BomLine).where(BomLine.bom_id == bom.id)))
+        ratio = q4(order.planned_qty / bom.output_qty) if bom.output_qty > ZERO else order.planned_qty
+        for line in lines:
+            req_qty = q4(line.qty_required * ratio * (Decimal("1") + line.scrap_pct / Decimal("100")))
+            entry = demand_map.setdefault(
+                line.component_product_id,
+                {"demanded_qty": ZERO, "source_orders": []},
+            )
+            entry["demanded_qty"] = q4(entry["demanded_qty"] + req_qty)
+            entry["source_orders"].append(order.order_number)
+
+    # Also include low-stock items at or below reorder level even if no open production order exists
+    low_bals = db.execute(
+        select(
+            Product.id,
+            Product.sku,
+            Product.name,
+            Product.reorder_level,
+            func.coalesce(func.sum(StockBalance.qty_on_hand - StockBalance.qty_reserved), 0).label("avail"),
+        )
+        .outerjoin(
+            StockBalance,
+            (StockBalance.product_id == Product.id) & (StockBalance.company_id == auth.company_id),
+        )
+        .where(Product.company_id == auth.company_id)
+        .group_by(Product.id, Product.sku, Product.name, Product.reorder_level)
+    ).all()
+
+    results = []
+    for r in low_bals:
+        avail = q4(Decimal(str(r.avail)))
+        demanded = demand_map.get(r.id, {}).get("demanded_qty", ZERO)
+        reorder = q4(r.reorder_level)
+        effective_need = max(demanded, reorder) if (demanded > ZERO or avail <= reorder) else ZERO
+        if effective_need == ZERO:
+            continue
+        shortage = q4(max(effective_need - avail, ZERO))
+        wh_rows = db.execute(
+            select(Warehouse.name, StockBalance.qty_on_hand)
+            .join(Warehouse, Warehouse.id == StockBalance.warehouse_id)
+            .where(StockBalance.company_id == auth.company_id, StockBalance.product_id == r.id)
+        ).all()
+        results.append(
+            {
+                "product_id": r.id,
+                "sku": r.sku,
+                "product_name": r.name,
+                "demanded_qty": f"{demanded:.4f}",
+                "reorder_level": f"{reorder:.4f}",
+                "available_qty": f"{avail:.4f}",
+                "shortage_qty": f"{shortage:.4f}",
+                "status": "SHORTAGE" if shortage > ZERO else "SUFFICIENT",
+                "source_refs": demand_map.get(r.id, {}).get("source_orders", ["Reorder Policy"]),
+                "warehouse_stock": [f"{w.name}: {w.qty_on_hand:.2f}" for w in wh_rows],
+            }
+        )
+    results.sort(key=lambda x: Decimal(x["shortage_qty"]), reverse=True)
+    return success_response(results, request)

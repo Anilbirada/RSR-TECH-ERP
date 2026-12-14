@@ -8,6 +8,8 @@ export interface CompanySummary {
   base_currency: string;
 }
 
+export type ExperienceMode = 'beginner' | 'professional' | 'enterprise';
+
 interface AuthState {
   realm: 'tenant' | 'platform' | null;
   accessToken: string | null;
@@ -19,6 +21,8 @@ interface AuthState {
   activeCompanyId: number | null;
   companies: CompanySummary[];
   darkMode: boolean;
+  experienceMode: ExperienceMode;
+  setExperienceMode: (mode: ExperienceMode) => void;
   setTenantSession: (payload: {
     accessToken: string;
     refreshToken: string;
@@ -46,6 +50,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   activeCompanyId: null,
   companies: [],
   darkMode: false,
+  experienceMode: ((typeof window !== 'undefined' && (localStorage.getItem('rsr_experience_mode') as ExperienceMode)) || 'professional'),
+
+  setExperienceMode: (mode) => {
+    if (typeof window !== 'undefined') localStorage.setItem('rsr_experience_mode', mode);
+    set({ experienceMode: mode });
+  },
 
   setTenantSession: (p) =>
     set({

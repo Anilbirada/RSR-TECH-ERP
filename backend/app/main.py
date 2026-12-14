@@ -20,6 +20,7 @@ from app.modules.procurement.router import router as procurement_router
 from app.modules.projects.router import router as projects_router
 from app.modules.reporting.router import router as reporting_router
 from app.modules.sales.router import router as sales_router
+from app.modules.search.router import router as search_router
 
 
 def create_app() -> FastAPI:
@@ -88,6 +89,7 @@ def create_app() -> FastAPI:
     app.include_router(procurement_router, prefix=prefix)
     app.include_router(crm_router, prefix=prefix)
     app.include_router(sales_router, prefix=prefix)
+    app.include_router(search_router, prefix=prefix)
     app.include_router(hr_router, prefix=prefix)
     app.include_router(manufacturing_router, prefix=prefix)
     app.include_router(projects_router, prefix=prefix)

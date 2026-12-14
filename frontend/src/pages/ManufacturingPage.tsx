@@ -90,6 +90,52 @@ export const ManufacturingPage: React.FC = () => {
         </p>
       </div>
 
+      {/* 8-Stage MFG FLOW Process Stepper */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+            MFG FLOW · 8-Stage Execution Pipeline
+          </span>
+          <span className="text-xs font-semibold text-slate-500">Click any stage to jump</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+          {(
+            [
+              ['1', 'Work Centers', 'workcentres'],
+              ['2', 'Routings', 'workcentres'],
+              ['3', 'BOMs', 'boms'],
+              ['4', 'Production Orders', 'orders'],
+              ['5', 'Schedules', 'orders'],
+              ['6', 'Shop Floor (MES)', 'orders'],
+              ['7', 'WIP Tracking', 'orders'],
+              ['8', 'Quality / Action', 'exceptions'],
+            ] as const
+          ).map(([num, label, targetTab]) => {
+            const active = tab === targetTab;
+            return (
+              <button
+                key={num}
+                onClick={() => setTab(targetTab)}
+                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all ${
+                  active
+                    ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                    : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-blue-300 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300'
+                }`}
+              >
+                <span
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold ${
+                    active ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                  }`}
+                >
+                  {num}
+                </span>
+                <span className="truncate">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: 'Active Orders', val: d?.active_orders ?? 0, grad: 'from-blue-600 to-indigo-600', icon: Factory },

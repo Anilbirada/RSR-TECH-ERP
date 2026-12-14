@@ -1,11 +1,39 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { UserPlus } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { useAuthStore } from '../store/authStore';
 
 export const AdminPage: React.FC = () => {
   const [tab, setTab] = useState<'users' | 'roles' | 'audit'>('users');
-  const { accessToken } = useAuthStore();
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
+  const { accessToken, activeCompanyId } = useAuthStore();
+  const qc = useQueryClient();
+
+  const createUser = useMutation({
+    mutationFn: () =>
+      apiFetch('/api/v1/admin/users', {
+        method: 'POST',
+        token: accessToken,
+        body: JSON.stringify({
+          full_name: fullName.trim(),
+          email: email.trim(),
+          password,
+          default_company_id: activeCompanyId,
+        }),
+      }),
+    onSuccess: () => {
+      setFullName('');
+      setEmail('');
+      setPassword('');
+      setMsg('User created and saved to MySQL.');
+      qc.invalidateQueries({ queryKey: ['admin', 'users'] });
+    },
+    onError: (e: unknown) => setMsg(e instanceof Error ? e.message : 'Failed to create user.'),
+  });
 
   const usersQ = useQuery({
     queryKey: ['admin', 'users'],
@@ -62,7 +90,52 @@ export const AdminPage: React.FC = () => {
       </div>
 
       {tab === 'users' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="space-y-4">
+          {msg && (
+            <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-bold text-blue-800">
+              {msg}
+            </div>
+          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              createUser.mutate();
+            }}
+            className="flex flex-wrap gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"
+          >
+            <input
+              required
+              placeholder="Full Name *"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              required
+              type="email"
+              placeholder="Work Email *"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              required
+              minLength={10}
+              type="password"
+              placeholder="Password (min 10 chars) *"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-56 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            />
+            <button
+              type="submit"
+              disabled={createUser.isPending}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-bold text-white"
+            >
+              <UserPlus className="h-4 w-4" /> Add User
+            </button>
+          </form>
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 dark:bg-slate-800/60">
               <tr>
@@ -87,6 +160,7 @@ export const AdminPage: React.FC = () => {
               ))}
             </tbody>
           </table>
+        </div>
         </div>
       )}
 

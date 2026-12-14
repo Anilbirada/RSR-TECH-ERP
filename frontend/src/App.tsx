@@ -7,14 +7,20 @@ import { CrmPage } from './pages/CrmPage';
 import { ExecutiveDashboardPage } from './pages/ExecutiveDashboardPage';
 import { FinancePage } from './pages/FinancePage';
 import { HrPayrollPage } from './pages/HrPayrollPage';
+import { ImportCentrePage } from './pages/ImportCentrePage';
+import { IndustryTemplatesPage } from './pages/IndustryTemplatesPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { LoginPage } from './pages/LoginPage';
 import { ManufacturingPage } from './pages/ManufacturingPage';
+import { ModulesLauncherPage } from './pages/ModulesLauncherPage';
 import { OrganisationPage } from './pages/OrganisationPage';
 import { PlatformConsolePage } from './pages/PlatformConsolePage';
 import { ProcurementPage } from './pages/ProcurementPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { SalesPage } from './pages/SalesPage';
+import { TenantConsolePage } from './pages/TenantConsolePage';
+import { WorkCentrePage } from './pages/WorkCentrePage';
+import { WorkflowBuilderPage } from './pages/WorkflowBuilderPage';
 import { useAuthStore } from './store/authStore';
 
 const queryClient = new QueryClient();
@@ -63,8 +69,14 @@ export const App: React.FC = () => (
             </RequireTenantAuth>
           }
         >
-          <Route index element={<Navigate to="/app/dashboard" replace />} />
+          <Route index element={<Navigate to="/app/modules" replace />} />
+          <Route path="modules" element={<ModulesLauncherPage />} />
           <Route path="dashboard" element={<ExecutiveDashboardPage />} />
+          <Route path="work-centre" element={<WorkCentrePage />} />
+          <Route path="workflows" element={<WorkflowBuilderPage />} />
+          <Route path="industry-templates" element={<IndustryTemplatesPage />} />
+          <Route path="import-centre" element={<ImportCentrePage />} />
+          <Route path="tenant-console" element={<TenantConsolePage />} />
           <Route path="organisation" element={<OrganisationPage />} />
           <Route path="finance" element={<FinancePage />} />
           <Route path="inventory" element={<InventoryPage />} />

@@ -5,9 +5,20 @@ import { apiFetch } from '../lib/api';
 import { useAuthStore } from '../store/authStore';
 
 export const InventoryPage: React.FC = () => {
-  const [tab, setTab] = useState<'balances' | 'products' | 'warehouses' | 'ledger'>('balances');
+  const [tab, setTab] = useState<'balances' | 'mrp' | 'products' | 'warehouses' | 'ledger'>('balances');
   const [whCode, setWhCode] = useState('');
   const [whName, setWhName] = useState('');
+  const [sku, setSku] = useState('');
+  const [prodName, setProdName] = useState('');
+  const [prodType, setProdType] = useState<'GOODS' | 'SERVICE'>('GOODS');
+  const [purchaseCost, setPurchaseCost] = useState('0.00');
+  const [sellingPrice, setSellingPrice] = useState('0.00');
+  const [reorderLevel, setReorderLevel] = useState('10');
+  const [adjWhId, setAdjWhId] = useState('');
+  const [adjProdId, setAdjProdId] = useState('');
+  const [adjQty, setAdjQty] = useState('');
+  const [adjCost, setAdjCost] = useState('0.00');
+  const [invMsg, setInvMsg] = useState<string | null>(null);
   const { accessToken, activeCompanyId } = useAuthStore();
   const qc = useQueryClient();
   const enabled = !!accessToken && !!activeCompanyId;
@@ -62,6 +73,26 @@ export const InventoryPage: React.FC = () => {
     enabled,
   });
 
+  const mrpQ = useQuery({
+    queryKey: ['inventory', 'mrp', activeCompanyId],
+    queryFn: () =>
+      apiFetch<
+        Array<{
+          product_id: number;
+          sku: string;
+          product_name: string;
+          demanded_qty: string;
+          reorder_level: string;
+          available_qty: string;
+          shortage_qty: string;
+          status: string;
+          source_refs: string[];
+          warehouse_stock: string[];
+        }>
+      >('/api/v1/inventory/mrp-shortages', { token: accessToken, companyId: activeCompanyId }),
+    enabled,
+  });
+
   const createWh = useMutation({
     mutationFn: () =>
       apiFetch('/api/v1/inventory/warehouses', {
@@ -73,8 +104,54 @@ export const InventoryPage: React.FC = () => {
     onSuccess: () => {
       setWhCode('');
       setWhName('');
+      setInvMsg('Warehouse created in MySQL.');
       qc.invalidateQueries({ queryKey: ['inventory'] });
     },
+  });
+
+  const createProd = useMutation({
+    mutationFn: () =>
+      apiFetch('/api/v1/inventory/products', {
+        method: 'POST',
+        token: accessToken,
+        companyId: activeCompanyId,
+        body: JSON.stringify({
+          sku: sku.trim(),
+          name: prodName.trim(),
+          product_type: prodType,
+          purchase_cost: purchaseCost,
+          selling_price: sellingPrice,
+          reorder_level: reorderLevel,
+        }),
+      }),
+    onSuccess: () => {
+      setSku('');
+      setProdName('');
+      setInvMsg('Product saved to MySQL and available across Sales, Purchase & Manufacturing.');
+      qc.invalidateQueries({ queryKey: ['inventory'] });
+    },
+    onError: (e: unknown) => setInvMsg(e instanceof Error ? e.message : 'Failed to create product.'),
+  });
+
+  const createAdj = useMutation({
+    mutationFn: () =>
+      apiFetch('/api/v1/inventory/stock-adjustments', {
+        method: 'POST',
+        token: accessToken,
+        companyId: activeCompanyId,
+        body: JSON.stringify({
+          warehouse_id: Number(adjWhId),
+          product_id: Number(adjProdId),
+          qty_change: adjQty,
+          unit_cost: adjCost,
+        }),
+      }),
+    onSuccess: () => {
+      setAdjQty('');
+      setInvMsg('Stock adjustment posted to immutable Stock Ledger.');
+      qc.invalidateQueries({ queryKey: ['inventory'] });
+    },
+    onError: (e: unknown) => setInvMsg(e instanceof Error ? e.message : 'Stock adjustment failed.'),
   });
 
   const d = dashQ.data?.data;
@@ -119,6 +196,7 @@ export const InventoryPage: React.FC = () => {
         {(
           [
             ['balances', 'Stock Balances'],
+            ['mrp', 'MRP & Shortage Analysis'],
             ['products', 'Products'],
             ['warehouses', 'Warehouses'],
             ['ledger', 'Stock Ledger'],
@@ -136,7 +214,74 @@ export const InventoryPage: React.FC = () => {
         ))}
       </div>
 
+      {invMsg && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
+          {invMsg}
+        </div>
+      )}
+
       {tab === 'balances' && (
+        <div className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!adjWhId || !adjProdId || !adjQty) return;
+              createAdj.mutate();
+            }}
+            className="flex flex-wrap gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"
+          >
+            <select
+              required
+              value={adjWhId}
+              onChange={(e) => setAdjWhId(e.target.value)}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            >
+              <option value="">Select Warehouse *</option>
+              {(warehousesQ.data?.data ?? []).map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.code} — {w.name}
+                </option>
+              ))}
+            </select>
+            <select
+              required
+              value={adjProdId}
+              onChange={(e) => setAdjProdId(e.target.value)}
+              className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            >
+              <option value="">Select Product *</option>
+              {(productsQ.data?.data ?? []).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.sku} — {p.name}
+                </option>
+              ))}
+            </select>
+            <input
+              required
+              type="number"
+              step="0.01"
+              placeholder="Qty (+/-) *"
+              value={adjQty}
+              onChange={(e) => setAdjQty(e.target.value)}
+              className="w-32 rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              required
+              type="number"
+              step="0.01"
+              placeholder="Unit Cost"
+              value={adjCost}
+              onChange={(e) => setAdjCost(e.target.value)}
+              className="w-32 rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            />
+            <button
+              type="submit"
+              disabled={createAdj.isPending}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-bold text-white"
+            >
+              <Plus className="h-4 w-4" /> Post Adjustment
+            </button>
+          </form>
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 dark:bg-slate-800/60">
@@ -171,9 +316,66 @@ export const InventoryPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+        </div>
       )}
 
       {tab === 'products' && (
+        <div className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              createProd.mutate();
+            }}
+            className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2 lg:grid-cols-7 dark:border-slate-800 dark:bg-slate-900"
+          >
+            <input
+              required
+              placeholder="SKU *"
+              value={sku}
+              onChange={(e) => setSku(e.target.value)}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              required
+              placeholder="Product Name *"
+              value={prodName}
+              onChange={(e) => setProdName(e.target.value)}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold lg:col-span-2 dark:border-slate-700 dark:bg-slate-800"
+            />
+            <select
+              value={prodType}
+              onChange={(e) => setProdType(e.target.value as 'GOODS' | 'SERVICE')}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            >
+              <option value="GOODS">Goods</option>
+              <option value="SERVICE">Service</option>
+            </select>
+            <input
+              required
+              type="number"
+              step="0.01"
+              placeholder="Cost *"
+              value={purchaseCost}
+              onChange={(e) => setPurchaseCost(e.target.value)}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              required
+              type="number"
+              step="0.01"
+              placeholder="Price *"
+              value={sellingPrice}
+              onChange={(e) => setSellingPrice(e.target.value)}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
+            />
+            <button
+              type="submit"
+              disabled={createProd.isPending}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-bold text-white"
+            >
+              <Plus className="h-4 w-4" /> Add Product
+            </button>
+          </form>
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 dark:bg-slate-800/60">
@@ -197,6 +399,7 @@ export const InventoryPage: React.FC = () => {
               ))}
             </tbody>
           </table>
+        </div>
         </div>
       )}
 
@@ -235,6 +438,78 @@ export const InventoryPage: React.FC = () => {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {tab === 'mrp' && (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+            <div>
+              <h2 className="font-display text-base font-extrabold text-slate-900 dark:text-white">
+                Demanded vs Available — MRP & Shortage Analysis
+              </h2>
+              <p className="text-xs font-medium text-slate-500">
+                Explodes open Production Order BOMs & reorder policies against warehouse-level available stock.
+              </p>
+            </div>
+            <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">
+              {(mrpQ.data?.data ?? []).filter((r) => r.status === 'SHORTAGE').length} Shortages
+            </span>
+          </div>
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 dark:bg-slate-800/60">
+              <tr>
+                <th className="px-5 py-3.5">Component / SKU</th>
+                <th className="px-5 py-3.5">Source / Warehouses</th>
+                <th className="px-5 py-3.5 text-right">Demanded</th>
+                <th className="px-5 py-3.5 text-right">Available</th>
+                <th className="px-5 py-3.5 text-right">Shortage</th>
+                <th className="px-5 py-3.5">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {(mrpQ.data?.data ?? []).length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-8 text-center text-sm text-slate-500">
+                    No material shortages detected across open production orders and reorder levels.
+                  </td>
+                </tr>
+              ) : (
+                (mrpQ.data?.data ?? []).map((row) => (
+                  <tr key={row.product_id}>
+                    <td className="px-5 py-3.5">
+                      <div className="font-bold text-slate-900 dark:text-white">{row.product_name}</div>
+                      <div className="font-mono text-xs text-slate-500">SKU: {row.sku}</div>
+                    </td>
+                    <td className="px-5 py-3.5 text-xs">
+                      <div className="font-semibold text-blue-700 dark:text-blue-400">
+                        Ref: {row.source_refs.join(', ')}
+                      </div>
+                      <div className="text-slate-500">
+                        {row.warehouse_stock.length > 0 ? row.warehouse_stock.join(' · ') : 'No warehouse stock'}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 text-right font-mono tabular-nums">{row.demanded_qty}</td>
+                    <td className="px-5 py-3.5 text-right font-mono tabular-nums">{row.available_qty}</td>
+                    <td className="px-5 py-3.5 text-right font-mono font-bold tabular-nums text-rose-600">
+                      {row.shortage_qty}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                          row.status === 'SHORTAGE'
+                            ? 'bg-rose-50 text-rose-700'
+                            : 'bg-emerald-50 text-emerald-700'
+                        }`}
+                      >
+                        {row.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       )}
 

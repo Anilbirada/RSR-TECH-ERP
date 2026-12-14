@@ -399,3 +399,399 @@ def save_integration(
     db.add(cfg)
     db.commit()
     return success_response({"id": cfg.id, "provider_type": cfg.provider_type, "provider_name": cfg.provider_name}, request, status_code=201)
+
+
+INDUSTRY_TEMPLATES = {
+    "MANUFACTURING": {
+        "code": "MANUFACTURING",
+        "name": "Manufacturing",
+        "description": "Discrete & process manufacturing with multi-level BOM, MRP shortages, shop floor & QC.",
+        "priority_modules": ["Manufacturing", "Inventory & Warehouse", "Procurement & Purchase", "Finance & Accounting"],
+        "terminology": {"item": "Material / Component", "order": "Production Order", "site": "Plant / Shop Floor"},
+        "default_workflows": ["PR > 25,000 Manager Approval", "Production Release Material Check", "GRN 3-Way Match"],
+    },
+    "RETAIL": {
+        "code": "RETAIL",
+        "name": "Retail",
+        "description": "Multi-store retail operations with fast SKU turnover, reorder alerts, pricing & daily cash/bank.",
+        "priority_modules": ["Sales Management", "Inventory & Warehouse", "CRM", "Finance & Accounting"],
+        "terminology": {"item": "SKU / Merchandise", "order": "Store Order", "site": "Store / Outlet"},
+        "default_workflows": ["Low-Stock Auto Reorder", "Discount Threshold Approval", "Daily Cash Reconciliation"],
+    },
+    "WHOLESALE": {
+        "code": "WHOLESALE",
+        "name": "Wholesale",
+        "description": "Bulk B2B trading, customer credit limits, price tiers, multi-warehouse stock & AR ageing.",
+        "priority_modules": ["Sales Management", "Procurement & Purchase", "Inventory & Warehouse", "Finance & Accounting"],
+        "terminology": {"item": "Trade Product", "order": "Bulk Sales Order", "site": "Distribution Warehouse"},
+        "default_workflows": ["Credit Limit Override Approval", "Bulk PO Approval", "Delivery Note Verification"],
+    },
+    "DISTRIBUTION": {
+        "code": "DISTRIBUTION",
+        "name": "Distribution",
+        "description": "Multi-warehouse transfer routing, dispatch orders, batch/FEFO expiry & landed cost tracking.",
+        "priority_modules": ["Inventory & Warehouse", "Sales Management", "Procurement & Purchase", "Finance & Accounting"],
+        "terminology": {"item": "Stock Item", "order": "Dispatch Order", "site": "Regional Hub"},
+        "default_workflows": ["Inter-Warehouse Transfer Approval", "FEFO Batch Allocation", "Freight Landed Cost Posting"],
+    },
+    "CONSTRUCTION": {
+        "code": "CONSTRUCTION",
+        "name": "Construction",
+        "description": "Project-centric budgets, site material procurement, milestone billing & subcontractor tracking.",
+        "priority_modules": ["Projects", "Procurement & Purchase", "Inventory & Warehouse", "Finance & Accounting"],
+        "terminology": {"item": "Site Material", "order": "Site Requisition", "site": "Job Site"},
+        "default_workflows": ["Site Budget Variance Approval", "Milestone Sign-off", "Vendor Bill 3-Way Match"],
+    },
+    "IT_SERVICES": {
+        "code": "IT_SERVICES",
+        "name": "IT & Software Services",
+        "description": "Client projects, sprint milestones, billable timesheets, CRM pipeline & recurring invoices.",
+        "priority_modules": ["Projects", "CRM", "Sales Management", "HR & Payroll"],
+        "terminology": {"item": "Service / Deliverable", "order": "Statement of Work", "site": "Delivery Center"},
+        "default_workflows": ["Timesheet Weekly Approval", "Expense Reimbursement Approval", "Deal Discount Approval"],
+    },
+    "HEALTHCARE": {
+        "code": "HEALTHCARE",
+        "name": "Healthcare",
+        "description": "Strict batch/expiry (FEFO) medical inventory, shift rosters, compliance audits & asset register.",
+        "priority_modules": ["Inventory & Warehouse", "HR & Payroll", "Procurement & Purchase", "Finance & Accounting"],
+        "terminology": {"item": "Medical Supply / Consumable", "order": "Department Requisition", "site": "Facility / Clinic"},
+        "default_workflows": ["Expiry Quarantine Alert", "Shift Roster Approval", "Capital Equipment Approval"],
+    },
+    "EDUCATION": {
+        "code": "EDUCATION",
+        "name": "Education",
+        "description": "Department budgets, faculty HR & payroll, fixed asset tracking & fee/grant accounting.",
+        "priority_modules": ["Finance & Accounting", "HR & Payroll", "Projects", "Administration & RBAC"],
+        "terminology": {"item": "Resource / Program", "order": "Department Request", "site": "Campus"},
+        "default_workflows": ["Department Budget Approval", "Faculty Leave Approval", "Procurement Tender Review"],
+    },
+    "HOSPITALITY": {
+        "code": "HOSPITALITY",
+        "name": "Hospitality",
+        "description": "Multi-branch operations, perishable stock FEFO, shift & overtime payroll & vendor purchasing.",
+        "priority_modules": ["Inventory & Warehouse", "Procurement & Purchase", "HR & Payroll", "Finance & Accounting"],
+        "terminology": {"item": "Supply / F&B Item", "order": "Property Requisition", "site": "Property / Branch"},
+        "default_workflows": ["Daily Purchase Approval", "Shift Overtime Approval", "Branch P&L Review"],
+    },
+    "LOGISTICS": {
+        "code": "LOGISTICS",
+        "name": "Logistics",
+        "description": "Warehouse hubs, stock transfers, transporter dispatch, fleet fixed assets & invoice billing.",
+        "priority_modules": ["Inventory & Warehouse", "Sales Management", "Finance & Accounting", "Projects"],
+        "terminology": {"item": "Cargo / Consignment", "order": "Dispatch Order", "site": "Hub / Terminal"},
+        "default_workflows": ["Hub Transfer Authorization", "Freight Invoice Approval", "Asset Maintenance Check"],
+    },
+    "PROFESSIONAL_SERVICES": {
+        "code": "PROFESSIONAL_SERVICES",
+        "name": "Professional Services",
+        "description": "Client engagements, CRM opportunities, timesheets, project profitability & payroll.",
+        "priority_modules": ["Projects", "CRM", "Finance & Accounting", "HR & Payroll"],
+        "terminology": {"item": "Advisory Service", "order": "Client Engagement", "site": "Practice Office"},
+        "default_workflows": ["Engagement Budget Approval", "Timesheet Billing Approval", "Leave & Expense Approval"],
+    },
+}
+
+
+class IndustryTemplateApplyReq(BaseModel):
+    template_code: str = Field(..., min_length=2, max_length=40)
+
+
+@router.get("/work-centre")
+def unified_work_centre(
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:approval:read", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    """Unified Work & Approval Centre aggregating approvals, tasks, production exceptions, and recent activity."""
+    from app.modules.administration.models import ApprovalRequest
+    from app.modules.hr_payroll.models import LeaveApplication
+    from app.modules.manufacturing.models import ProductionException
+    from app.modules.projects.models import Project, ProjectTask
+
+    cid = auth.company_id
+    approvals = list(
+        db.scalars(
+            select(ApprovalRequest)
+            .where(ApprovalRequest.company_id == cid)
+            .order_by(ApprovalRequest.id.desc())
+            .limit(30)
+        )
+    )
+    tasks = list(
+        db.scalars(
+            select(ProjectTask)
+            .join(Project, Project.id == ProjectTask.project_id)
+            .where(Project.company_id == cid)
+            .order_by(ProjectTask.id.desc())
+            .limit(20)
+        )
+    )
+    exceptions = list(
+        db.scalars(
+            select(ProductionException)
+            .where(ProductionException.company_id == cid, ProductionException.status != "RESOLVED")
+            .order_by(ProductionException.id.desc())
+            .limit(20)
+        )
+    )
+    pending_leaves = list(
+        db.scalars(
+            select(LeaveApplication)
+            .where(LeaveApplication.company_id == cid, LeaveApplication.status == "PENDING")
+            .order_by(LeaveApplication.id.desc())
+            .limit(20)
+        )
+    )
+    recent_logs = list(
+        db.scalars(
+            select(AuditLog)
+            .where(AuditLog.company_id == cid)
+            .order_by(AuditLog.id.desc())
+            .limit(15)
+        )
+    )
+
+    pending_approvals = [a for a in approvals if a.status == "PENDING"]
+    completed_approvals = [a for a in approvals if a.status != "PENDING"]
+
+    return success_response(
+        {
+            "summary": {
+                "pending_approvals": len(pending_approvals),
+                "open_tasks": sum(1 for t in tasks if t.status != "DONE"),
+                "open_exceptions": len(exceptions),
+                "pending_leaves": len(pending_leaves),
+                "completed_items": len(completed_approvals) + sum(1 for t in tasks if t.status == "DONE"),
+            },
+            "approvals": [
+                {
+                    "id": a.id,
+                    "document_type": a.document_type,
+                    "document_id": a.document_id,
+                    "status": a.status,
+                    "remarks": a.remarks,
+                }
+                for a in approvals
+            ],
+            "tasks": [
+                {
+                    "id": t.id,
+                    "project_id": t.project_id,
+                    "title": t.title,
+                    "status": t.status,
+                    "due_date": t.due_date.isoformat() if t.due_date else None,
+                }
+                for t in tasks
+            ],
+            "exceptions": [
+                {
+                    "id": e.id,
+                    "severity": e.severity,
+                    "category": e.category,
+                    "title": e.title,
+                    "status": e.status,
+                }
+                for e in exceptions
+            ],
+            "pending_leaves": [
+                {
+                    "id": lv.id,
+                    "employee_id": lv.employee_id,
+                    "start_date": lv.start_date.isoformat(),
+                    "end_date": lv.end_date.isoformat(),
+                    "days": f"{lv.total_days:.2f}",
+                    "status": lv.status,
+                }
+                for lv in pending_leaves
+            ],
+            "recent_activity": [
+                {
+                    "id": lg.id,
+                    "module_name": lg.module_name,
+                    "entity_type": lg.entity_type,
+                    "action": lg.action,
+                    "created_at": lg.created_at.isoformat(),
+                }
+                for lg in recent_logs
+            ],
+        },
+        request,
+    )
+
+
+@router.get("/industry-templates")
+def list_industry_templates(
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:approval:read", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    from app.modules.organisation.models import Company
+
+    company = db.scalar(select(Company).where(Company.id == auth.company_id))
+    active_code = None
+    if company and isinstance(company.settings_json, dict):
+        active_code = company.settings_json.get("industry_template")
+    return success_response(
+        {"active_template": active_code, "templates": list(INDUSTRY_TEMPLATES.values())},
+        request,
+    )
+
+
+@router.post("/industry-template")
+def apply_industry_template(
+    body: IndustryTemplateApplyReq,
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:approval:write", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    from app.modules.organisation.models import Company
+
+    code = body.template_code.upper().strip()
+    if code not in INDUSTRY_TEMPLATES:
+        raise AppError("INVALID_INDUSTRY_TEMPLATE", f"Unknown industry template '{code}'.", status_code=422)
+    company = db.scalar(select(Company).where(Company.id == auth.company_id))
+    if not company:
+        raise AppError("COMPANY_NOT_FOUND", "Active company not found.", status_code=404)
+
+    settings = dict(company.settings_json) if isinstance(company.settings_json, dict) else {}
+    settings["industry_template"] = code
+    settings["industry_config"] = INDUSTRY_TEMPLATES[code]
+    company.settings_json = settings
+    log_tenant_audit(
+        db,
+        tenant_id=auth.tenant.id,
+        company_id=auth.company_id,
+        module_name="administration",
+        entity_type="company",
+        entity_id=company.id,
+        action="APPLY_INDUSTRY_TEMPLATE",
+        actor_user_id=auth.user.id,
+        after_json={"industry_template": code},
+        request=request,
+    )
+    db.commit()
+    return success_response({"active_template": code, "config": INDUSTRY_TEMPLATES[code]}, request)
+
+
+class CsvImportReq(BaseModel):
+    csv_text: str = Field(..., min_length=5)
+    dry_run: bool = False
+
+
+@router.post("/import/{entity_type}")
+def import_master_csv(
+    entity_type: str,
+    body: CsvImportReq,
+    request: Request,
+    auth: AuthenticatedTenantUser = Depends(require_permission("admin:approval:write", require_company=True)),
+    db: Session = Depends(get_tenant_db),
+):
+    """Validate and bulk-import master data CSV (products, customers, suppliers) into MySQL with duplicate & error reporting."""
+    import csv
+    import io
+    from decimal import Decimal, InvalidOperation
+    from app.modules.crm.models import Customer
+    from app.modules.inventory.models import Product, UnitOfMeasurement
+    from app.modules.procurement.models import Supplier
+
+    etype = entity_type.lower().strip()
+    if etype not in ("products", "customers", "suppliers"):
+        raise AppError("IMPORT_UNSUPPORTED_ENTITY", "Supported import types: products, customers, suppliers.", status_code=422)
+
+    reader = csv.DictReader(io.StringIO(body.csv_text.strip()))
+    if not reader.fieldnames:
+        raise AppError("IMPORT_EMPTY_CSV", "CSV header row is missing.", status_code=422)
+
+    errors: List[dict] = []
+    valid_rows: List[dict] = []
+    seen_codes: set[str] = set()
+
+    for idx, raw in enumerate(reader, start=2):
+        row = {k.strip().lower(): (v.strip() if isinstance(v, str) else "") for k, v in raw.items() if k}
+        if etype == "products":
+            sku = row.get("sku", "").upper()
+            name = row.get("name", "")
+            if not sku or not name:
+                errors.append({"row": idx, "reason": "Missing required 'sku' or 'name'."})
+                continue
+            if sku in seen_codes:
+                errors.append({"row": idx, "reason": f"Duplicate SKU '{sku}' in upload."})
+                continue
+            try:
+                cost = Decimal(row.get("purchase_cost") or "0")
+                price = Decimal(row.get("selling_price") or "0")
+                reorder = Decimal(row.get("reorder_level") or "0")
+            except InvalidOperation:
+                errors.append({"row": idx, "reason": "Invalid decimal in purchase_cost, selling_price, or reorder_level."})
+                continue
+            if db.scalar(select(Product).where(Product.company_id == auth.company_id, Product.sku == sku)):
+                errors.append({"row": idx, "reason": f"SKU '{sku}' already exists in MySQL."})
+                continue
+            seen_codes.add(sku)
+            valid_rows.append({"sku": sku, "name": name, "product_type": (row.get("product_type") or "GOODS").upper(), "purchase_cost": cost, "selling_price": price, "reorder_level": reorder})
+        elif etype == "customers":
+            code = row.get("code", "").upper()
+            name = row.get("name", "")
+            if not code or not name:
+                errors.append({"row": idx, "reason": "Missing required 'code' or 'name'."})
+                continue
+            if code in seen_codes or db.scalar(select(Customer).where(Customer.company_id == auth.company_id, Customer.customer_code == code)):
+                errors.append({"row": idx, "reason": f"Duplicate customer code '{code}'."})
+                continue
+            seen_codes.add(code)
+            valid_rows.append({"customer_code": code, "name": name, "customer_type": (row.get("customer_type") or "CORPORATE").upper()})
+        elif etype == "suppliers":
+            code = row.get("code", "").upper()
+            name = row.get("name", "")
+            if not code or not name:
+                errors.append({"row": idx, "reason": "Missing required 'code' or 'name'."})
+                continue
+            if code in seen_codes or db.scalar(select(Supplier).where(Supplier.company_id == auth.company_id, Supplier.supplier_code == code)):
+                errors.append({"row": idx, "reason": f"Duplicate supplier code '{code}'."})
+                continue
+            seen_codes.add(code)
+            valid_rows.append({"supplier_code": code, "company_name": name})
+
+    imported_count = 0
+    if not body.dry_run and valid_rows:
+        default_uom = None
+        if etype == "products":
+            default_uom = db.scalar(select(UnitOfMeasurement).where(UnitOfMeasurement.code == "PCS"))
+            if not default_uom:
+                default_uom = UnitOfMeasurement(tenant_id=auth.tenant.id, code="PCS", name="Pieces")
+                db.add(default_uom)
+                db.flush()
+        for item in valid_rows:
+            if etype == "products":
+                db.add(Product(tenant_id=auth.tenant.id, company_id=auth.company_id, uom_id=default_uom.id, **item))
+            elif etype == "customers":
+                db.add(Customer(tenant_id=auth.tenant.id, company_id=auth.company_id, **item))
+            elif etype == "suppliers":
+                db.add(Supplier(tenant_id=auth.tenant.id, company_id=auth.company_id, **item))
+            imported_count += 1
+        log_tenant_audit(
+            db,
+            tenant_id=auth.tenant.id,
+            company_id=auth.company_id,
+            module_name="administration",
+            entity_type=f"csv_import_{etype}",
+            entity_id=auth.company_id,
+            action="BULK_IMPORT",
+            actor_user_id=auth.user.id,
+            after_json={"imported": imported_count, "errors": len(errors)},
+            request=request,
+        )
+        db.commit()
+
+    return success_response(
+        {
+            "entity_type": etype,
+            "dry_run": body.dry_run,
+            "valid_count": len(valid_rows),
+            "imported_count": imported_count,
+            "error_count": len(errors),
+            "errors": errors,
+        },
+        request,
+    )
